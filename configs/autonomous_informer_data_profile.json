@@ -1,0 +1,75 @@
+{
+  "location": "US",
+  "target": "weekly influenza hospitalization rate",
+  "frequency": "weekly",
+  "first_observation": "2022-10-29",
+  "last_observation": "2025-09-27",
+  "number_of_observations": 153,
+  "forecast_horizon": 4,
+  "target_statistics": {
+    "mean": 2.003687,
+    "std": 3.205983,
+    "min": 0.065567,
+    "max": 16.382299,
+    "median": 0.446619,
+    "q25": 0.24639,
+    "q75": 2.200752
+  },
+  "weekly_change_statistics": {
+    "mean": -0.006116,
+    "std": 0.860347,
+    "min": -2.508887,
+    "max": 3.68762,
+    "median": -0.013966,
+    "q25": -0.0996,
+    "q75": 0.029035
+  },
+  "target_autocorrelation": {
+    "1": 0.964189,
+    "2": 0.885764,
+    "4": 0.697685,
+    "8": 0.243404,
+    "12": -0.075102,
+    "26": -0.323734,
+    "52": 0.616357
+  },
+  "ed_feature": {
+    "description": "ED visit proportion lagged by four weeks",
+    "statistics": {
+      "mean": 0.014377,
+      "std": 0.019241,
+      "min": 0.001,
+      "max": 0.0842,
+      "median": 0.0038,
+      "q25": 0.0022,
+      "q75": 0.0192
+    },
+    "correlation_with_target": 0.712191
+  },
+  "observed_seasonal_peaks": [
+    {
+      "season": "2022-2023",
+      "observations": 35,
+      "peak_date": "2022-12-03",
+      "peak_rate": 7.890071
+    },
+    {
+      "season": "2023-2024",
+      "observations": 53,
+      "peak_date": "2023-12-30",
+      "peak_rate": 6.386151
+    },
+    {
+      "season": "2024-2025",
+      "observations": 52,
+      "peak_date": "2025-02-08",
+      "peak_rate": 16.382299
+    },
+    {
+      "season": "2025-2026",
+      "observations": 13,
+      "peak_date": "2025-09-27",
+      "peak_rate": 0.301372
+    }
+  ]
+}

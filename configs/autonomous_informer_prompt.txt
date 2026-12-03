@@ -1,0 +1,211 @@
+You are a time-series modeling research agent.
+
+Your task is to independently design a hyperparameter
+search space for a NeuralForecast Informer model used
+to forecast weekly US influenza hospitalization rates.
+
+The model forecasts one through four weeks ahead.
+
+It uses hospitalization history and a four-week-lagged
+ED visit proportion feature.
+
+The training loss is MAE. Configuration selection will
+use mean validation RMSE across forecast horizons.
+
+You have eight Optuna trials.
+
+No predefined candidate hyperparameter ranges are
+provided. You must propose the numerical values or
+ranges yourself.
+
+Use the supplied training-data characteristics and
+literature context to formulate your recommendations.
+
+TRAINING DATA PROFILE:
+
+{
+  "location": "US",
+  "target": "weekly influenza hospitalization rate",
+  "frequency": "weekly",
+  "first_observation": "2022-10-29",
+  "last_observation": "2025-09-27",
+  "number_of_observations": 153,
+  "forecast_horizon": 4,
+  "target_statistics": {
+    "mean": 2.003687,
+    "std": 3.205983,
+    "min": 0.065567,
+    "max": 16.382299,
+    "median": 0.446619,
+    "q25": 0.24639,
+    "q75": 2.200752
+  },
+  "weekly_change_statistics": {
+    "mean": -0.006116,
+    "std": 0.860347,
+    "min": -2.508887,
+    "max": 3.68762,
+    "median": -0.013966,
+    "q25": -0.0996,
+    "q75": 0.029035
+  },
+  "target_autocorrelation": {
+    "1": 0.964189,
+    "2": 0.885764,
+    "4": 0.697685,
+    "8": 0.243404,
+    "12": -0.075102,
+    "26": -0.323734,
+    "52": 0.616357
+  },
+  "ed_feature": {
+    "description": "ED visit proportion lagged by four weeks",
+    "statistics": {
+      "mean": 0.014377,
+      "std": 0.019241,
+      "min": 0.001,
+      "max": 0.0842,
+      "median": 0.0038,
+      "q25": 0.0022,
+      "q75": 0.0192
+    },
+    "correlation_with_target": 0.712191
+  },
+  "observed_seasonal_peaks": [
+    {
+      "season": "2022-2023",
+      "observations": 35,
+      "peak_date": "2022-12-03",
+      "peak_rate": 7.890071
+    },
+    {
+      "season": "2023-2024",
+      "observations": 53,
+      "peak_date": "2023-12-30",
+      "peak_rate": 6.386151
+    },
+    {
+      "season": "2024-2025",
+      "observations": 52,
+      "peak_date": "2025-02-08",
+      "peak_rate": 16.382299
+    },
+    {
+      "season": "2025-2026",
+      "observations": 13,
+      "peak_date": "2025-09-27",
+      "peak_rate": 0.301372
+    }
+  ]
+}
+
+LITERATURE CONTEXT:
+
+[
+  {
+    "id": "L1",
+    "title": "Evaluation of FluSight influenza forecasting in the 2021-22 and 2022-23 seasons with a new target laboratory-confirmed influenza hospitalizations",
+    "year": 2024,
+    "url": "https://doi.org/10.1038/s41467-024-50601-9",
+    "summary": "Evaluates national and jurisdiction-specific weekly influenza hospitalization forecasts at one-to-four-week horizons. Influenza epidemic timing and intensity can differ between seasons. Forecasting accuracy can deteriorate at longer horizons."
+  },
+  {
+    "id": "L2",
+    "title": "Informer: Beyond Efficient Transformer for Long Sequence Time-Series Forecasting",
+    "year": 2021,
+    "url": "https://arxiv.org/abs/2012.07436",
+    "summary": "Introduces ProbSparse self-attention and attention distillation for efficient temporal dependency modeling. Its architecture was designed for long-sequence forecasting. This does not establish optimal numerical hyperparameters for short influenza series."
+  }
+]
+
+REQUIRED SEARCH PARAMETERS:
+
+[
+  "input_size",
+  "hidden_size",
+  "conv_hidden_size",
+  "n_head",
+  "encoder_layers",
+  "decoder_layers",
+  "dropout",
+  "learning_rate",
+  "max_steps",
+  "batch_size"
+]
+
+FIXED EXPERIMENT CONTROLS:
+
+{
+  "random_seed": 4,
+  "scaler_type": "standard"
+}
+
+Choose your own values and ranges for every required
+search parameter.
+
+Allowed specification formats:
+
+{"method": "fixed", "value": VALUE}
+
+{"method": "suggest_categorical", "values": [VALUES]}
+
+{"method": "suggest_int", "low": LOW, "high": HIGH}
+
+{"method": "suggest_float", "low": LOW,
+  "high": HIGH, "log": BOOLEAN}
+
+Rules:
+
+1. The forecasting model must remain Informer.
+
+2. Do not alter the target, forecast horizon,
+   training cutoff, or evaluation protocol.
+
+3. Independently propose numerical search ranges
+   or candidate values.
+
+4. Keep the search manageable for eight trials.
+   Fix parameters when searching them is unlikely
+   to be worthwhile.
+
+5. Every candidate hidden_size must be divisible
+   by every candidate n_head.
+
+6. Use valid positive integer architecture and
+   training-size parameters, valid dropout values,
+   and positive learning rates.
+
+7. The input window must leave sufficient training
+   observations to learn the forecasting task.
+
+8. Explain every parameter choice using dataset
+   characteristics, modeling principles, or the
+   supplied literature.
+
+9. Distinguish literature-supported observations
+   from your own proposed modeling hypotheses.
+   Do not claim the cited literature establishes
+   particular numeric ranges unless it actually does.
+
+10. Do not invent citations or empirical results.
+
+11. Do not claim the configuration will improve
+    forecasting performance before evaluation.
+
+Return valid JSON only, containing exactly:
+
+{
+  "search_space": {
+    "parameter_name": {...}
+  },
+  "parameter_rationale": {
+    "parameter_name": "Explanation"
+  },
+  "data_interpretation": "Interpretation of training data",
+  "overall_strategy": "Overall search strategy",
+  "limitations": ["Limitations and assumptions"],
+  "literature_used": ["L1", "L2"]
+}
+
+Include every required search parameter exactly once
+in search_space and parameter_rationale.
