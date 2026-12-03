@@ -795,12 +795,37 @@ and forecast horizons.
 
 ### 10.5 Maximum-attention lag versus RMSE
 
-Create an additional visualization with median
-maximum-attention lag on the horizontal axis and
-forecast RMSE on the vertical axis.
+An additional exploratory comparison was completed using
+the 47 overlapping jurisdictions.
 
-This directly tests whether attention to more distant
-historical positions is associated with forecast error.
+Each point represents one jurisdiction. The horizontal
+axis is the state-level median maximum-attention lag,
+and the vertical axis is mean Informer+ED forecast RMSE
+across horizons one through four.
+
+![Peak-attention lag versus RMSE](../plots/meeting_peak_attention_lag_vs_rmse.png)
+
+The Spearman rank correlation is approximately +0.044,
+indicating almost no monotonic relationship between
+maximum-attention lag and absolute forecast RMSE.
+
+California and Washington both exhibit relatively low
+RMSE despite median peak-attention lags of 0 and 11
+weeks, respectively.
+
+A concentration of jurisdictions at lag 11 is also
+observed. Further investigation is needed to determine
+whether this reflects learned temporal behavior,
+embedding boundary effects, or other architectural
+properties.
+
+The location of the maximum attention weight alone
+does not appear to be a reliable indicator of forecast
+performance in this exploratory comparison.
+
+The attention and RMSE measurements still require
+verification against identical fitted models and
+forecast origins.
 
 ### 10.6 Alternative input windows
 
