@@ -469,14 +469,14 @@ The median maximum-attention lag is first calculated
 across weekly forecast origins within each state:
 
 $$
-M_s=\\operatorname{median}_t(L_{s,t})
+M_s=\\mathrm{median}_t(L_{s,t})
 $$
 
 The median of these state-level medians is then
 calculated across jurisdictions:
 
 $$
-M=\\operatorname{median}_s(M_s)
+M=\\mathrm{median}_s(M_s)
 $$
 
 This is the procedure underlying the reported
