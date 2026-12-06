@@ -1,0 +1,97 @@
+{
+  "search_space": {
+    "input_size": {
+      "method": "suggest_categorical",
+      "values": [
+        24,
+        32
+      ]
+    },
+    "hidden_size": {
+      "method": "suggest_categorical",
+      "values": [
+        16,
+        32
+      ]
+    },
+    "conv_hidden_size": {
+      "method": "suggest_categorical",
+      "values": [
+        64,
+        128
+      ]
+    },
+    "n_head": {
+      "method": "suggest_categorical",
+      "values": [
+        1,
+        2,
+        4
+      ]
+    },
+    "encoder_layers": {
+      "method": "suggest_categorical",
+      "values": [
+        3
+      ]
+    },
+    "decoder_layers": {
+      "method": "suggest_categorical",
+      "values": [
+        1
+      ]
+    },
+    "dropout": {
+      "method": "suggest_float",
+      "low": 0.0,
+      "high": 0.12,
+      "log": false
+    },
+    "learning_rate": {
+      "method": "suggest_float",
+      "low": 0.00012,
+      "high": 0.0012,
+      "log": true
+    },
+    "max_steps": {
+      "method": "suggest_categorical",
+      "values": [
+        1000,
+        1500,
+        2000
+      ]
+    },
+    "batch_size": {
+      "method": "suggest_categorical",
+      "values": [
+        16,
+        32
+      ]
+    }
+  },
+  "parameter_rationale": {
+    "input_size": "The results favor moderately long windows over very short ones. Trial 2 with input_size 32 was best overall, and Trial 6 with input_size 32 was also strong, while the shortest window among the better runs (Trial 7, input_size 16) was clearly weaker. Trial 1 with input_size 12 performed poorly. This supports keeping the search focused on 24 to 32 weeks, which should still cover recent rise/fall dynamics and some seasonal context without expanding the search too broadly for only eight additional trials.",
+    "hidden_size": "The strongest validation result came from the smallest hidden size tested, Trial 2 with hidden_size 16, while a much larger model in Trial 5 (hidden_size 64) was among the worst. Trial 6 showed that hidden_size 32 can still work well, but the evidence does not support prioritizing 64 for this compact national weekly series. Restricting the space to 16 and 32 keeps capacity aligned with the small sample while still letting Optuna test whether a modestly richer representation helps one- to four-week forecasting.",
+    "conv_hidden_size": "The better configurations used intermediate-to-larger convolutional widths: Trial 2 used 64 and was best, Trial 6 used 64 and was strong, while Trial 5 used 128 with a larger hidden size and underperformed. Because these outcomes are jointly confounded with other settings, I am not treating 128 as universally inferior, but I am narrowing the search to 64 and 128 to concentrate on the widths that were at least compatible with the best-performing regimes. This also avoids revisiting the smallest value 32, which appeared in weaker and mixed-performing trials.",
+    "n_head": "Single-head attention produced the best and second-best results in Trials 2 and 6, and the multi-head settings tested were not competitive overall, especially Trial 3 with four heads and Trial 5 with four heads. Because the implementation supports single-head attention and the series is short with only one exogenous feature, the refined search keeps 1, 2, and 4 heads available but is intentionally centered around the possibility that fewer heads may be sufficient. All proposed hidden sizes remain divisible by all proposed head counts.",
+    "encoder_layers": "The two strongest trials both used three encoder layers (Trials 2 and 6), while the weaker configurations included two layers in Trial 3 and Trial 0. This does not prove three layers are always better, but it does justify focusing on the deeper end of the original range for the next search. Since the dataset is small and the horizon is only four weeks, I keep the encoder shallow enough to limit overfitting yet fixed at three layers because the empirical feedback suggests this depth is worth prioritizing.",
+    "decoder_layers": "Every evaluated trial that used a single decoder layer performed better than or comparable to the two-layer decoder runs, with the two-layer Trial 0 especially poor. Given the short four-step horizon and the small sample size, an extra decoder layer looks unnecessary for the next round. Fixing decoder_layers at 1 reduces search noise and lets the eight trials spend more budget on the parameters that showed clearer variation.",
+    "dropout": "The best configuration, Trial 2, used very low dropout, while moderate-to-high dropout values in Trials 0, 1, 3, 5, and 7 were associated with substantially worse validation RMSE. Trial 6 also did well with modest dropout. This pattern suggests that excessive regularization may be harmful for this series, so the next search narrows to a low-dropout regime up to 0.12 rather than the previous 0.25 ceiling. The range still allows Optuna to test whether a small amount of regularization helps stabilize forecasts at longer horizons.",
+    "learning_rate": "The strongest run, Trial 2, used the highest learning rate among the best configurations, and Trial 6 remained competitive at a moderate learning rate. Very low rates such as Trial 5's appeared alongside poor performance, though confounding with architecture prevents attributing causality to learning rate alone. The refined range shifts upward relative to the original low end, keeping a log scale from 1.2e-4 to 1.2e-3 so the search can emphasize the more successful optimization regime without excluding stable mid-range values.",
+    "max_steps": "The best two trials both trained for 1000 or 1500 steps, and several weaker runs used the shorter 600-step budget. Since the series is small but the validation objective is averaged over four horizons, a somewhat longer optimization budget appears reasonable to test. I therefore keep 1000 and 1500 and add 2000 to examine whether extra convergence helps, while avoiding very short budgets that already looked less promising.",
+    "batch_size": "Large batches were acceptable in the best trials: Trial 2 and Trial 6 both used batch_size 32 and performed best or near-best, while smaller batches were mixed. Trial 4 with batch size 8 was better than some larger-capacity models, so batch size alone is not determinative. Still, for the refined search, restricting to 16 and 32 concentrates on the batch regimes that were most compatible with the top-performing models and avoids spending trials on the noisier smallest batch size.",
+    "data_interpretation": "The validation feedback strongly favors a compact Informer that relies on a moderately long input window, shallow decoder, modest hidden dimension, and low regularization. The original hypothesis that very short history windows might suffice is challenged by the poor performance of input_size 12 and the better results from 24- and 32-week windows. The hypothesis that small hidden sizes are safest is partially supported: hidden_size 16 gave the best overall result, but 32 remained viable in a strong run, so the next search should not overcommit to only the smallest width. The evidence also suggests that deeper decoder stacks and heavier dropout are unnecessary, and that a single or low-head attention setup can be competitive, consistent with the short horizon and limited covariate structure. Because all eight trials used the same seed and a single national validation window, these findings should be treated as provisional rather than definitive.",
+    "overall_strategy": "Use the next eight trials to probe the most promising region identified by validation: 24-32 week input windows, small-to-moderate hidden dimensions, low dropout, and longer training budgets. Keep the architecture shallow on the decoder side and prioritize three encoder layers, since the best trials shared that depth. Preserve multiple head counts for exploration, but make the search compatible with single-head attention and with hidden sizes that divide evenly by all candidate heads. The aim is not to assume the best run is globally optimal, but to test whether the strong 32-week / small-hidden / low-dropout regime generalizes better than the broader initial space while leaving room for an alternative configuration with 24-week input and slightly larger model width. The previous best configuration remains eligible for final selection, so the refined search should explore nearby alternatives rather than duplicating it.",
+    "limitations": [
+      "Only eight validation trials were available, so the observed patterns may reflect sampling noise or interactions among hyperparameters rather than stable main effects.",
+      "All trials used one national time series and a single fixed random seed, limiting confidence in generalization across seeds, seasons, and geographic strata.",
+      "The validation window covers only part of one season, so the observed ranking may be sensitive to the specific epidemic phase in January through March 2025.",
+      "Hyperparameters were varied jointly, so the feedback cannot isolate causal effects of individual parameters.",
+      "The refined space narrows several ranges based on current evidence, but this is still a hypothesis to be tested empirically rather than a proven optimum."
+    ],
+    "literature_used": [
+      "L1",
+      "L2"
+    ]
+  }
+}

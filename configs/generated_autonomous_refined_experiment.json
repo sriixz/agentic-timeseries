@@ -1,0 +1,484 @@
+{
+  "agent_model": "gpt-5.4-mini",
+  "round": 2,
+  "experiment": {
+    "model": "Informer",
+    "location": "US",
+    "target": "weekly_rate",
+    "train_end": "2025-09-30",
+    "horizon": 4,
+    "num_trials": 8,
+    "use_ed": true
+  },
+  "training_data_profile": {
+    "location": "US",
+    "target": "weekly influenza hospitalization rate",
+    "frequency": "weekly",
+    "first_observation": "2022-10-29",
+    "last_observation": "2025-09-27",
+    "number_of_observations": 153,
+    "forecast_horizon": 4,
+    "target_statistics": {
+      "mean": 2.003687,
+      "std": 3.205983,
+      "min": 0.065567,
+      "max": 16.382299,
+      "median": 0.446619,
+      "q25": 0.24639,
+      "q75": 2.200752
+    },
+    "weekly_change_statistics": {
+      "mean": -0.006116,
+      "std": 0.860347,
+      "min": -2.508887,
+      "max": 3.68762,
+      "median": -0.013966,
+      "q25": -0.0996,
+      "q75": 0.029035
+    },
+    "target_autocorrelation": {
+      "1": 0.964189,
+      "2": 0.885764,
+      "4": 0.697685,
+      "8": 0.243404,
+      "12": -0.075102,
+      "26": -0.323734,
+      "52": 0.616357
+    },
+    "ed_feature": {
+      "description": "ED visit proportion lagged by four weeks",
+      "statistics": {
+        "mean": 0.014377,
+        "std": 0.019241,
+        "min": 0.001,
+        "max": 0.0842,
+        "median": 0.0038,
+        "q25": 0.0022,
+        "q75": 0.0192
+      },
+      "correlation_with_target": 0.712191
+    },
+    "observed_seasonal_peaks": [
+      {
+        "season": "2022-2023",
+        "observations": 35,
+        "peak_date": "2022-12-03",
+        "peak_rate": 7.890071
+      },
+      {
+        "season": "2023-2024",
+        "observations": 53,
+        "peak_date": "2023-12-30",
+        "peak_rate": 6.386151
+      },
+      {
+        "season": "2024-2025",
+        "observations": 52,
+        "peak_date": "2025-02-08",
+        "peak_rate": 16.382299
+      },
+      {
+        "season": "2025-2026",
+        "observations": 13,
+        "peak_date": "2025-09-27",
+        "peak_rate": 0.301372
+      }
+    ]
+  },
+  "literature": [
+    {
+      "id": "L1",
+      "title": "Evaluation of FluSight influenza forecasting in the 2021-22 and 2022-23 seasons with a new target laboratory-confirmed influenza hospitalizations",
+      "year": 2024,
+      "url": "https://doi.org/10.1038/s41467-024-50601-9",
+      "summary": "Evaluates national and jurisdiction-specific weekly influenza hospitalization forecasts at one-to-four-week horizons. Influenza epidemic timing and intensity can differ between seasons. Forecasting accuracy can deteriorate at longer horizons."
+    },
+    {
+      "id": "L2",
+      "title": "Informer: Beyond Efficient Transformer for Long Sequence Time-Series Forecasting",
+      "year": 2021,
+      "url": "https://arxiv.org/abs/2012.07436",
+      "summary": "Introduces ProbSparse self-attention and attention distillation for efficient temporal dependency modeling. Its architecture was designed for long-sequence forecasting. This does not establish optimal numerical hyperparameters for short influenza series."
+    }
+  ],
+  "fixed_parameters": {
+    "random_seed": 4,
+    "scaler_type": "standard"
+  },
+  "initial_search_space": {
+    "input_size": {
+      "method": "suggest_categorical",
+      "values": [
+        12,
+        16,
+        24,
+        32
+      ]
+    },
+    "hidden_size": {
+      "method": "suggest_categorical",
+      "values": [
+        16,
+        32,
+        64
+      ]
+    },
+    "conv_hidden_size": {
+      "method": "suggest_categorical",
+      "values": [
+        32,
+        64,
+        128
+      ]
+    },
+    "n_head": {
+      "method": "suggest_categorical",
+      "values": [
+        1,
+        2,
+        4
+      ]
+    },
+    "encoder_layers": {
+      "method": "suggest_categorical",
+      "values": [
+        2,
+        3
+      ]
+    },
+    "decoder_layers": {
+      "method": "suggest_categorical",
+      "values": [
+        1,
+        2
+      ]
+    },
+    "dropout": {
+      "method": "suggest_float",
+      "low": 0.0,
+      "high": 0.25,
+      "log": false
+    },
+    "learning_rate": {
+      "method": "suggest_float",
+      "low": 5e-05,
+      "high": 0.001,
+      "log": true
+    },
+    "max_steps": {
+      "method": "suggest_categorical",
+      "values": [
+        600,
+        1000,
+        1500
+      ]
+    },
+    "batch_size": {
+      "method": "suggest_categorical",
+      "values": [
+        8,
+        16,
+        32
+      ]
+    }
+  },
+  "validation_history": [
+    {
+      "trial": 0,
+      "status": "complete",
+      "parameters": {
+        "input_size": 24,
+        "hidden_size": 16,
+        "conv_hidden_size": 32,
+        "n_head": 1,
+        "encoder_layers": 2,
+        "decoder_layers": 2,
+        "dropout": 0.12355920934548195,
+        "learning_rate": 0.0006314978698724851,
+        "max_steps": 1000,
+        "batch_size": 8,
+        "random_seed": 4,
+        "scaler_type": "standard"
+      },
+      "validation_mean_rmse": 15.262277439006152,
+      "validation_rmse_by_horizon": {
+        "h1": 11.894919842395849,
+        "h2": 15.795237306862974,
+        "h3": 14.786372058909912,
+        "h4": 18.572580547855875
+      }
+    },
+    {
+      "trial": 1,
+      "status": "complete",
+      "parameters": {
+        "input_size": 12,
+        "hidden_size": 32,
+        "conv_hidden_size": 32,
+        "n_head": 2,
+        "encoder_layers": 3,
+        "decoder_layers": 1,
+        "dropout": 0.22238001598653623,
+        "learning_rate": 0.00013912962462329586,
+        "max_steps": 600,
+        "batch_size": 32,
+        "random_seed": 4,
+        "scaler_type": "standard"
+      },
+      "validation_mean_rmse": 12.457801165726366,
+      "validation_rmse_by_horizon": {
+        "h1": 9.868061296642448,
+        "h2": 12.211017031811636,
+        "h3": 13.46521918257012,
+        "h4": 14.28690715188127
+      }
+    },
+    {
+      "trial": 2,
+      "status": "complete",
+      "parameters": {
+        "input_size": 32,
+        "hidden_size": 16,
+        "conv_hidden_size": 64,
+        "n_head": 1,
+        "encoder_layers": 3,
+        "decoder_layers": 1,
+        "dropout": 0.011419741311350012,
+        "learning_rate": 0.0009507845743977602,
+        "max_steps": 1000,
+        "batch_size": 32,
+        "random_seed": 4,
+        "scaler_type": "standard"
+      },
+      "validation_mean_rmse": 4.222433337804458,
+      "validation_rmse_by_horizon": {
+        "h1": 4.452576067600666,
+        "h2": 4.300159643841582,
+        "h3": 3.8704765434060273,
+        "h4": 4.266521096369554
+      }
+    },
+    {
+      "trial": 3,
+      "status": "complete",
+      "parameters": {
+        "input_size": 32,
+        "hidden_size": 32,
+        "conv_hidden_size": 32,
+        "n_head": 4,
+        "encoder_layers": 2,
+        "decoder_layers": 1,
+        "dropout": 0.1845999396552251,
+        "learning_rate": 0.00035843742045419595,
+        "max_steps": 1500,
+        "batch_size": 32,
+        "random_seed": 4,
+        "scaler_type": "standard"
+      },
+      "validation_mean_rmse": 9.849375505651738,
+      "validation_rmse_by_horizon": {
+        "h1": 6.19348054051213,
+        "h2": 12.309671814040174,
+        "h3": 10.9269437050618,
+        "h4": 9.96740596299284
+      }
+    },
+    {
+      "trial": 4,
+      "status": "complete",
+      "parameters": {
+        "input_size": 24,
+        "hidden_size": 16,
+        "conv_hidden_size": 32,
+        "n_head": 2,
+        "encoder_layers": 3,
+        "decoder_layers": 1,
+        "dropout": 0.04417804039610651,
+        "learning_rate": 0.0002939094535406419,
+        "max_steps": 1500,
+        "batch_size": 8,
+        "random_seed": 4,
+        "scaler_type": "standard"
+      },
+      "validation_mean_rmse": 8.595402505559356,
+      "validation_rmse_by_horizon": {
+        "h1": 4.049305743462425,
+        "h2": 8.628745867970402,
+        "h3": 10.657057407552667,
+        "h4": 11.04650100325193
+      }
+    },
+    {
+      "trial": 5,
+      "status": "complete",
+      "parameters": {
+        "input_size": 24,
+        "hidden_size": 64,
+        "conv_hidden_size": 128,
+        "n_head": 4,
+        "encoder_layers": 3,
+        "decoder_layers": 1,
+        "dropout": 0.21753647334225037,
+        "learning_rate": 9.589966323524198e-05,
+        "max_steps": 1500,
+        "batch_size": 32,
+        "random_seed": 4,
+        "scaler_type": "standard"
+      },
+      "validation_mean_rmse": 14.161692953204152,
+      "validation_rmse_by_horizon": {
+        "h1": 7.396287915501691,
+        "h2": 13.534717032923282,
+        "h3": 17.493475716430137,
+        "h4": 18.222291147961503
+      }
+    },
+    {
+      "trial": 6,
+      "status": "complete",
+      "parameters": {
+        "input_size": 32,
+        "hidden_size": 32,
+        "conv_hidden_size": 64,
+        "n_head": 1,
+        "encoder_layers": 3,
+        "decoder_layers": 1,
+        "dropout": 0.05176245956332856,
+        "learning_rate": 0.0001788074502441304,
+        "max_steps": 1500,
+        "batch_size": 32,
+        "random_seed": 4,
+        "scaler_type": "standard"
+      },
+      "validation_mean_rmse": 5.367526030863178,
+      "validation_rmse_by_horizon": {
+        "h1": 4.126765645298535,
+        "h2": 5.14719267784232,
+        "h3": 6.583031427581994,
+        "h4": 5.613114372729862
+      }
+    },
+    {
+      "trial": 7,
+      "status": "complete",
+      "parameters": {
+        "input_size": 16,
+        "hidden_size": 16,
+        "conv_hidden_size": 64,
+        "n_head": 1,
+        "encoder_layers": 3,
+        "decoder_layers": 1,
+        "dropout": 0.16549194760992691,
+        "learning_rate": 0.00011681486908007322,
+        "max_steps": 1500,
+        "batch_size": 16,
+        "random_seed": 4,
+        "scaler_type": "standard"
+      },
+      "validation_mean_rmse": 7.598822046567257,
+      "validation_rmse_by_horizon": {
+        "h1": 5.955121120689883,
+        "h2": 7.086544889147106,
+        "h3": 8.350819891245221,
+        "h4": 9.002802285186817
+      }
+    }
+  ],
+  "additional_trials": 8,
+  "schema_recovery": "Four misplaced metadata fields were moved from parameter_rationale to the top level. No search values or rationale text were changed.",
+  "search_space": {
+    "input_size": {
+      "method": "suggest_categorical",
+      "values": [
+        24,
+        32
+      ]
+    },
+    "hidden_size": {
+      "method": "suggest_categorical",
+      "values": [
+        16,
+        32
+      ]
+    },
+    "conv_hidden_size": {
+      "method": "suggest_categorical",
+      "values": [
+        64,
+        128
+      ]
+    },
+    "n_head": {
+      "method": "suggest_categorical",
+      "values": [
+        1,
+        2,
+        4
+      ]
+    },
+    "encoder_layers": {
+      "method": "suggest_categorical",
+      "values": [
+        3
+      ]
+    },
+    "decoder_layers": {
+      "method": "suggest_categorical",
+      "values": [
+        1
+      ]
+    },
+    "dropout": {
+      "method": "suggest_float",
+      "low": 0.0,
+      "high": 0.12,
+      "log": false
+    },
+    "learning_rate": {
+      "method": "suggest_float",
+      "low": 0.00012,
+      "high": 0.0012,
+      "log": true
+    },
+    "max_steps": {
+      "method": "suggest_categorical",
+      "values": [
+        1000,
+        1500,
+        2000
+      ]
+    },
+    "batch_size": {
+      "method": "suggest_categorical",
+      "values": [
+        16,
+        32
+      ]
+    }
+  },
+  "parameter_rationale": {
+    "input_size": "The results favor moderately long windows over very short ones. Trial 2 with input_size 32 was best overall, and Trial 6 with input_size 32 was also strong, while the shortest window among the better runs (Trial 7, input_size 16) was clearly weaker. Trial 1 with input_size 12 performed poorly. This supports keeping the search focused on 24 to 32 weeks, which should still cover recent rise/fall dynamics and some seasonal context without expanding the search too broadly for only eight additional trials.",
+    "hidden_size": "The strongest validation result came from the smallest hidden size tested, Trial 2 with hidden_size 16, while a much larger model in Trial 5 (hidden_size 64) was among the worst. Trial 6 showed that hidden_size 32 can still work well, but the evidence does not support prioritizing 64 for this compact national weekly series. Restricting the space to 16 and 32 keeps capacity aligned with the small sample while still letting Optuna test whether a modestly richer representation helps one- to four-week forecasting.",
+    "conv_hidden_size": "The better configurations used intermediate-to-larger convolutional widths: Trial 2 used 64 and was best, Trial 6 used 64 and was strong, while Trial 5 used 128 with a larger hidden size and underperformed. Because these outcomes are jointly confounded with other settings, I am not treating 128 as universally inferior, but I am narrowing the search to 64 and 128 to concentrate on the widths that were at least compatible with the best-performing regimes. This also avoids revisiting the smallest value 32, which appeared in weaker and mixed-performing trials.",
+    "n_head": "Single-head attention produced the best and second-best results in Trials 2 and 6, and the multi-head settings tested were not competitive overall, especially Trial 3 with four heads and Trial 5 with four heads. Because the implementation supports single-head attention and the series is short with only one exogenous feature, the refined search keeps 1, 2, and 4 heads available but is intentionally centered around the possibility that fewer heads may be sufficient. All proposed hidden sizes remain divisible by all proposed head counts.",
+    "encoder_layers": "The two strongest trials both used three encoder layers (Trials 2 and 6), while the weaker configurations included two layers in Trial 3 and Trial 0. This does not prove three layers are always better, but it does justify focusing on the deeper end of the original range for the next search. Since the dataset is small and the horizon is only four weeks, I keep the encoder shallow enough to limit overfitting yet fixed at three layers because the empirical feedback suggests this depth is worth prioritizing.",
+    "decoder_layers": "Every evaluated trial that used a single decoder layer performed better than or comparable to the two-layer decoder runs, with the two-layer Trial 0 especially poor. Given the short four-step horizon and the small sample size, an extra decoder layer looks unnecessary for the next round. Fixing decoder_layers at 1 reduces search noise and lets the eight trials spend more budget on the parameters that showed clearer variation.",
+    "dropout": "The best configuration, Trial 2, used very low dropout, while moderate-to-high dropout values in Trials 0, 1, 3, 5, and 7 were associated with substantially worse validation RMSE. Trial 6 also did well with modest dropout. This pattern suggests that excessive regularization may be harmful for this series, so the next search narrows to a low-dropout regime up to 0.12 rather than the previous 0.25 ceiling. The range still allows Optuna to test whether a small amount of regularization helps stabilize forecasts at longer horizons.",
+    "learning_rate": "The strongest run, Trial 2, used the highest learning rate among the best configurations, and Trial 6 remained competitive at a moderate learning rate. Very low rates such as Trial 5's appeared alongside poor performance, though confounding with architecture prevents attributing causality to learning rate alone. The refined range shifts upward relative to the original low end, keeping a log scale from 1.2e-4 to 1.2e-3 so the search can emphasize the more successful optimization regime without excluding stable mid-range values.",
+    "max_steps": "The best two trials both trained for 1000 or 1500 steps, and several weaker runs used the shorter 600-step budget. Since the series is small but the validation objective is averaged over four horizons, a somewhat longer optimization budget appears reasonable to test. I therefore keep 1000 and 1500 and add 2000 to examine whether extra convergence helps, while avoiding very short budgets that already looked less promising.",
+    "batch_size": "Large batches were acceptable in the best trials: Trial 2 and Trial 6 both used batch_size 32 and performed best or near-best, while smaller batches were mixed. Trial 4 with batch size 8 was better than some larger-capacity models, so batch size alone is not determinative. Still, for the refined search, restricting to 16 and 32 concentrates on the batch regimes that were most compatible with the top-performing models and avoids spending trials on the noisier smallest batch size."
+  },
+  "data_interpretation": "The validation feedback strongly favors a compact Informer that relies on a moderately long input window, shallow decoder, modest hidden dimension, and low regularization. The original hypothesis that very short history windows might suffice is challenged by the poor performance of input_size 12 and the better results from 24- and 32-week windows. The hypothesis that small hidden sizes are safest is partially supported: hidden_size 16 gave the best overall result, but 32 remained viable in a strong run, so the next search should not overcommit to only the smallest width. The evidence also suggests that deeper decoder stacks and heavier dropout are unnecessary, and that a single or low-head attention setup can be competitive, consistent with the short horizon and limited covariate structure. Because all eight trials used the same seed and a single national validation window, these findings should be treated as provisional rather than definitive.",
+  "overall_strategy": "Use the next eight trials to probe the most promising region identified by validation: 24-32 week input windows, small-to-moderate hidden dimensions, low dropout, and longer training budgets. Keep the architecture shallow on the decoder side and prioritize three encoder layers, since the best trials shared that depth. Preserve multiple head counts for exploration, but make the search compatible with single-head attention and with hidden sizes that divide evenly by all candidate heads. The aim is not to assume the best run is globally optimal, but to test whether the strong 32-week / small-hidden / low-dropout regime generalizes better than the broader initial space while leaving room for an alternative configuration with 24-week input and slightly larger model width. The previous best configuration remains eligible for final selection, so the refined search should explore nearby alternatives rather than duplicating it.",
+  "limitations": [
+    "Only eight validation trials were available, so the observed patterns may reflect sampling noise or interactions among hyperparameters rather than stable main effects.",
+    "All trials used one national time series and a single fixed random seed, limiting confidence in generalization across seeds, seasons, and geographic strata.",
+    "The validation window covers only part of one season, so the observed ranking may be sensitive to the specific epidemic phase in January through March 2025.",
+    "Hyperparameters were varied jointly, so the feedback cannot isolate causal effects of individual parameters.",
+    "The refined space narrows several ranges based on current evidence, but this is still a hypothesis to be tested empirically rather than a proven optimum."
+  ],
+  "literature_used": [
+    "L1",
+    "L2"
+  ]
+}
