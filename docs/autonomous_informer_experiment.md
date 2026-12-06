@@ -34,7 +34,7 @@ The comparison runner checks weekly continuity. Validation uses the training-dat
 
 The dates above describe the configured windows. The exported evaluation trajectories contain 32 forecasts per horizon (128 per method); horizon-specific target coverage can differ at the boundaries. The peak analysis compares methods on common target dates within each horizon.
 
-For horizon $h$, let $\mathcal{C}_h$ be the evaluated forecast cutoffs, $n_h$ their number, and $\hat y_{c+h\mid c}$ the forecast for target week $c+h$ issued at cutoff $c$.
+For horizon $h$, let $C_h$ be the evaluated forecast cutoffs, $n_h$ their number, and $\hat{y}_{c+h\mid c}$ the forecast for target week $c+h$ issued at cutoff $c$.
 
 $$
 \mathrm{RMSE}_h=\sqrt{\frac{1}{n_h}\sum_{c\in\mathcal{C}_h}(y_{c+h}-\hat y_{c+h\mid c})^2}
@@ -240,22 +240,41 @@ These curves illustrate the observed error patterns but do not constitute a form
 
 ## 9. Epidemic peak accuracy
 
-For each horizon, use common available target dates across methods. Define the observed peak date $t^*$ and forecast peak date $\hat t_h^*$ as the dates of the respective maximum rates. If maxima are tied, the implemented procedure chooses the earliest date after sorting by target date.
+For each horizon, use common available target dates across methods.
+Let $t_{\mathrm{obs}}$ denote the observed peak date and
+$t_{\mathrm{pred},h}$ denote the predicted peak date at horizon $h$.
+If maxima are tied, the implemented procedure chooses the earliest
+date after sorting by target date.
 
 $$
-t^*=\mathop{\mathrm{argmax}}_t y_t,\qquad \hat t_h^*=\mathop{\mathrm{argmax}}_t \hat y_{t\mid t-h}
-$$
-
-$$
-E_{\mathrm{timing},h}=|\hat t_h^*-t^*|\quad\text{(weeks)}
-$$
-
-$$
-E_{\mathrm{magnitude},h}=|\hat y_{\hat t_h^*\mid\hat t_h^*-h}-y_{t^*}|
+t_{\mathrm{obs}} = \mathop{\mathrm{argmax}}_{t} y_t
 $$
 
 $$
-E_{\mathrm{actual\ peak},h}=|\hat y_{t^*\mid t^*-h}-y_{t^*}|
+t_{\mathrm{pred},h} =
+\mathop{\mathrm{argmax}}_{t} \hat{y}_{t \mid t-h}
+$$
+
+The absolute peak timing error is:
+
+$$
+E_{\mathrm{timing},h} =
+|t_{\mathrm{pred},h}-t_{\mathrm{obs}}|
+$$
+
+The absolute peak magnitude error is:
+
+$$
+E_{\mathrm{magnitude},h} =
+|\hat{y}_{t_{\mathrm{pred},h}}-y_{t_{\mathrm{obs}}}|
+$$
+
+The absolute forecast error on the observed peak date is:
+
+$$
+E_{\mathrm{peak},h} =
+|\hat{y}_{t_{\mathrm{obs}}\mid t_{\mathrm{obs}}-h}
+-y_{t_{\mathrm{obs}}}|
 $$
 
 The signed timing error is positive for a late predicted peak and negative for an early peak. The signed magnitude error is positive for overestimation. The reported averages give equal weight to horizons.
