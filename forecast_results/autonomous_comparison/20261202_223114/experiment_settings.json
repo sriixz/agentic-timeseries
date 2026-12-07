@@ -1,0 +1,26 @@
+{
+  "location": "US",
+  "horizon": 4,
+  "validation_start": "2025-01-11 00:00:00",
+  "validation_end": "2025-03-29 00:00:00",
+  "training_end": "2025-09-27 00:00:00",
+  "test_start": "2025-10-04 00:00:00",
+  "test_end": "2026-05-30 00:00:00",
+  "trials_per_search": 8,
+  "model_seed": 4,
+  "optuna_seed": 2,
+  "objective": "mean RMSE across horizons 1-4",
+  "manual_config": {
+    "input_size": 12,
+    "hidden_size": 64,
+    "n_head": 4,
+    "encoder_layers": 2,
+    "decoder_layers": 1,
+    "dropout": 0.05,
+    "learning_rate": 0.0001,
+    "max_steps": 1000,
+    "batch_size": 32,
+    "random_seed": 4,
+    "scaler_type": "standard"
+  }
+}

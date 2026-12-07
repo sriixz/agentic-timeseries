@@ -1,0 +1,3 @@
+method,validation_mean_rmse,test_mean_rmse,test_mean_mae,best_round,best_trial,successful_trials,total_attempted_trials
+ExtendedStandardOptuna,5.541124914994149,3.630817354971737,2.171321662075826,2,13,16,16
+RefinedAutonomousOptuna,4.19872377243814,3.55701450976158,2.1652293084334895,2,15,16,16

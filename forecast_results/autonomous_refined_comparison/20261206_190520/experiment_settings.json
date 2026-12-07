@@ -1,0 +1,14 @@
+{
+  "previous_results": "forecast_results/autonomous_comparison_corrected/20261203_123650",
+  "previous_trials_per_method": 8,
+  "additional_trials_per_method": 8,
+  "total_trials_per_method": 16,
+  "model_seed": 4,
+  "optuna_seed": 2,
+  "attention_patch": true,
+  "validation_end": "2025-03-29 00:00:00",
+  "validation_weeks": 12,
+  "selection_objective": "Mean validation RMSE across horizons 1-4",
+  "standard_study": "Replay eight previous trials and continue with eight additional trials",
+  "autonomous_study": "Eight new trials in LLM-refined space; select best across both rounds"
+}

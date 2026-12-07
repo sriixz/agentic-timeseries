@@ -1,0 +1,20 @@
+{
+  "method": "autonomous_optuna",
+  "validation_mean_rmse": 10.283192390034204,
+  "best_trial": 4,
+  "config": {
+    "input_size": 24,
+    "hidden_size": 16,
+    "conv_hidden_size": 32,
+    "n_head": 2,
+    "encoder_layers": 3,
+    "decoder_layers": 1,
+    "dropout": 0.04417804039610651,
+    "learning_rate": 0.0002939094535406419,
+    "max_steps": 1500,
+    "batch_size": 8,
+    "random_seed": 4,
+    "scaler_type": "standard"
+  },
+  "successful_trials": 4
+}

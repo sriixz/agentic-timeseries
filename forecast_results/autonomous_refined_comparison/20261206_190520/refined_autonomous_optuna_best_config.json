@@ -1,0 +1,24 @@
+{
+  "method": "refined_autonomous_optuna",
+  "total_attempted_trials": 16,
+  "successful_trials": 16,
+  "best_trial": 15,
+  "best_round": 2,
+  "round1_best_validation_rmse": 4.222433337804458,
+  "round2_best_validation_rmse": 4.19872377243814,
+  "validation_mean_rmse": 4.19872377243814,
+  "config": {
+    "input_size": 32,
+    "hidden_size": 32,
+    "conv_hidden_size": 64,
+    "n_head": 1,
+    "encoder_layers": 3,
+    "decoder_layers": 1,
+    "dropout": 0.08394247437486577,
+    "learning_rate": 0.00021134521032779993,
+    "max_steps": 2000,
+    "batch_size": 32,
+    "random_seed": 4,
+    "scaler_type": "standard"
+  }
+}
