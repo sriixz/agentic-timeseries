@@ -1,0 +1,3 @@
+method,mean_absolute_peak_timing_error_weeks,mean_absolute_peak_magnitude_error,mean_absolute_peak_percentage_error,mean_absolute_error_at_actual_peak
+ExtendedStandardOptuna,1.75,6.200858879442,49.476381549655045,2.024056810279
+RefinedAutonomousOptuna,3.0,4.006174379441999,31.965089998881158,3.6748267500000003

@@ -348,27 +348,212 @@ The API returned valid JSON, but nested `data_interpretation`, `overall_strategy
 
 The agent demonstrates the ability to use empirical feedback to alter search ranges. Whether those revisions improve prediction requires the second experiment. Several generated explanations are more confident than the evidence warrants: only one trial used 600 steps, only one used two decoder layers, and the successful use of feed-forward widths and batch settings does not establish their individual effects. The agent's rationale also uses imprecise terminology for `conv_hidden_size` and window batching. These statements are retained in the raw response for auditability rather than treated as validated scientific findings.
 
-## 12. Extended 16-trial comparison (pending)
+## 12. Extended 16-trial comparison
 
-SLURM job 7090368 was submitted December 6, 2026, requesting the same `affogato11` node used in the corrected initial experiment. At the time of this write-up, the job is queued and no second-round results are available.
+SLURM job 7090368 completed successfully on December 6, 2026,
+in 26 minutes and 15 seconds. The experiment used the same
+affogato11 node and RTX 2080 Ti GPU architecture as the
+corrected initial experiment.
 
-| Method | Retained trials | Additional trials | Total attempted budget |
+Both approaches retained their original eight validation
+trials and evaluated eight additional configurations.
+All 32 configurations across the two extended searches
+completed successfully.
+
+| Method | Retained trials | Additional trials | Successful trials |
 |---|---:|---:|---:|
-| Extended standard Optuna | 8 | 8 | 16 |
-| Autonomous Optuna with LLM refinement | 8 | 8 | 16 |
+| Extended standard Optuna | 8 | 8 | 16/16 |
+| Autonomous Optuna with LLM refinement | 8 | 8 | 16/16 |
 
-The extended standard runner replays the initial sampled configurations using the original seed, checks each parameter against the saved history, attaches the corresponding validation score, and then continues sampling. A mismatch stops the experiment. This reconstructs the trial history and attempts to preserve the sampling sequence; exact equivalence to an uninterrupted run has not yet been verified. With the default ten startup trials, later conventional trials can use TPE's adaptive phase.
+The conventional Optuna study successfully replayed all
+eight original configurations before continuing sampling.
+With ten startup trials, trials 11 through 16 used the
+adaptive TPE phase.
 
-The autonomous method uses a new eight-trial Optuna study in the refined space. It retains all original validation records for final selection. The new study remains in its random startup phase; adaptation occurs through LLM-based search-space revision. A new study avoids incompatible categorical distribution changes within the original study.
+The autonomous refinement used a new eight-trial Optuna
+study within the LLM-revised search space. These additional
+trials remained in the random startup phase. Adaptation
+therefore occurred through LLM-based search-space revision.
 
-Both approaches select the minimum validation RMSE across their respective 16 attempted trials. Selected configurations are evaluated on the same retrospective season. Equal trial counts do not imply equal compute budgets: the refined space permits up to 2,000 steps compared with 1,000 for standard Optuna. Successful trial counts should also be reported when results become available.
+Both approaches selected their final configurations using
+the minimum validation RMSE across all 16 trials.
 
-| Method | Best validation RMSE | Evaluation RMSE | Evaluation MAE |
+### 12.1 Final aggregate results
+
+| Method | Validation RMSE | Evaluation RMSE | Evaluation MAE |
 |---|---:|---:|---:|
+| Manual Informer | 11.2205 | 5.5038 | 2.5059 |
 | Standard Optuna, 8 trials | 6.7460 | 3.1958 | 2.0896 |
 | Autonomous Optuna, 8 trials | 4.2224 | 2.5933 | 1.5390 |
-| Extended standard, 16 trials | Pending | Pending | Pending |
-| Refined autonomous, 16 trials | Pending | Pending | Pending |
+| Extended standard, 16 trials | 5.5411 | 3.6308 | 2.1713 |
+| Refined autonomous, 16 trials | 4.1987 | 3.5570 | 2.1652 |
+
+![Validation versus evaluation performance](../plots/autonomous_final_comparison/validation_vs_evaluation.png)
+
+At the equal 16-trial budget, the autonomous approach
+achieves approximately 24.23% lower validation RMSE and
+2.03% lower evaluation RMSE than conventional Optuna.
+
+However, both approaches exhibit worse retrospective
+evaluation performance after additional tuning.
+
+| Approach | Validation RMSE reduction | Evaluation RMSE increase |
+|---|---:|---:|
+| Conventional Optuna | 17.86% | 13.61% |
+| Autonomous refinement | 0.56% | 37.16% |
+
+The original autonomous configuration achieves the lowest
+retrospective evaluation RMSE among all five reported
+methods. Nevertheless, it is not retrospectively selected
+as the final 16-trial winner, because the predefined
+selection objective is validation RMSE.
+
+These results are consistent with possible validation-period
+overfitting or seasonal distribution differences, but do
+not establish either explanation causally.
+
+### 12.2 Search efficiency and trial distributions
+
+![Best-so-far validation RMSE](../plots/autonomous_final_comparison/best_so_far_validation.png)
+
+The autonomous search finds its initial strongest
+configuration on its third trial. It improves only
+marginally upon that score on its sixteenth trial.
+
+Conventional Optuna improves upon its original winner on
+its fourteenth trial, during adaptive TPE sampling.
+
+| Method | Round | Mean validation RMSE | Median | Standard deviation | Best |
+|---|---:|---:|---:|---:|---:|
+| Standard | 1 | 11.5484 | 10.2225 | 3.3198 | 6.7460 |
+| Standard | 2 | 8.2222 | 7.8429 | 1.8899 | 5.5411 |
+| Autonomous | 1 | 9.6894 | 9.2224 | 4.0157 | 4.2224 |
+| Autonomous | 2 | 7.0434 | 6.3103 | 2.6488 | 4.1987 |
+
+![Validation trial score distributions](../plots/autonomous_final_comparison/validation_trial_distribution.png)
+
+The mean autonomous validation trial score decreases by
+approximately 27.31% following reflective refinement.
+The median and standard deviation also decrease.
+
+This suggests that the revised search space concentrates
+sampling around configurations that perform well on the
+specified validation interval.
+
+These descriptive results are based on eight trials per
+round and do not establish statistical significance or
+generalization of the entire search-space distribution.
+
+### 12.3 Selected configurations
+
+| Parameter | Extended standard | Refined autonomous |
+|---|---:|---:|
+| Input size | 16 | 32 |
+| Hidden size | 128 | 32 |
+| conv_hidden_size | 64 | 64 |
+| Attention heads | 2 | 1 |
+| Encoder layers | 2 | 3 |
+| Decoder layers | 2 | 1 |
+| Dropout | 0.199032 | 0.083942 |
+| Learning rate | 0.00043761 | 0.00021135 |
+| Maximum steps | 500 | 2000 |
+| Batch size | 16 | 32 |
+| Model seed | 4 | 4 |
+| Winning trial (zero-based) | 13 | 15 |
+
+The refined autonomous winner retains the original
+winner's 32-week input window, single attention head,
+three encoder layers and one decoder layer.
+
+It doubles the hidden dimension and training steps,
+increases dropout and reduces the learning rate.
+
+Because these parameters vary jointly, no individual
+change can be identified as the cause of the poorer
+retrospective evaluation performance.
+
+### 12.4 Horizon-specific performance
+
+| Horizon | Standard RMSE | Autonomous RMSE | Standard MAE | Autonomous MAE |
+|---|---:|---:|---:|---:|
+| 1 | 1.5989 | 2.3918 | 1.0906 | 1.3853 |
+| 2 | 2.9467 | 3.4359 | 1.8715 | 1.9406 |
+| 3 | 4.5755 | 3.9392 | 2.5944 | 2.4789 |
+| 4 | 5.4022 | 4.4611 | 3.1288 | 2.8561 |
+
+![Extended horizon-specific RMSE](../plots/autonomous_refined_comparison/20261206_190520/rmse_by_horizon.png)
+
+The refined autonomous configuration performs better at
+horizons three and four, but worse at horizons one and two.
+
+The initial eight-trial autonomous configuration achieves
+lower retrospective RMSE than either extended winner
+at every horizon.
+
+### 12.5 Extended epidemic peak analysis
+
+![Extended forecast trajectories](../plots/autonomous_refined_comparison/20261206_190520/forecast_trajectories.png)
+
+The observed peak remains January 3, 2026, with a
+hospitalization rate of approximately 12.533.
+
+| Horizon | Standard peak date | Standard peak rate | Autonomous peak date | Autonomous peak rate |
+|---|---|---:|---|---:|
+| 1 | Jan 3 | 14.0540 | Jan 3 | 15.4546 |
+| 2 | Jan 10 | 16.8638 | Jan 24 | 16.5227 |
+| 3 | Jan 17 | 20.7587 | Jan 31 | 16.4677 |
+| 4 | Jan 31 | 23.2587 | Feb 7 | 17.7115 |
+
+All dates are in 2026.
+
+| Method | Mean absolute timing error (weeks) | Mean absolute magnitude error | Mean absolute error on actual peak date |
+|---|---:|---:|---:|
+| Manual Informer | 2.50 | 17.9710 | 3.7048 |
+| Standard, 8 trials | 2.00 | 4.7453 | 2.5912 |
+| Autonomous, 8 trials | 1.00 | 2.1839 | 3.8091 |
+| Standard, 16 trials | 1.75 | 6.2009 | 2.0241 |
+| Autonomous, 16 trials | 3.00 | 4.0062 | 3.6748 |
+
+![Extended epidemic peak errors](../plots/autonomous_refined_comparison/20261206_190520/epidemic_peak_errors.png)
+
+At the equal 16-trial budget, autonomous refinement
+reduces peak magnitude error by approximately 35.39%
+relative to conventional Optuna.
+
+However, it increases peak timing error by approximately
+71.43%, and produces larger errors on the observed
+peak date.
+
+These results demonstrate that aggregate RMSE, peak
+magnitude accuracy and peak timing accuracy measure
+different aspects of forecasting performance.
+
+### 12.6 Interpretation of reflective refinement
+
+The LLM demonstrated the ability to interpret empirical
+validation feedback and independently revise numerical
+search ranges.
+
+The refined search improved the typical validation trial
+score and marginally improved the best validation score.
+
+Nevertheless, reflective refinement did not improve
+retrospective evaluation performance relative to its
+initial autonomous configuration.
+
+Conventional Optuna also exhibited worse retrospective
+evaluation performance following additional tuning.
+
+A key next step is therefore to investigate validation
+strategies that better reflect generalization across
+epidemic seasons and jurisdictions, rather than simply
+increasing the optimization budget.
+
+Equal trial counts do not imply equal computational
+budgets. The refined autonomous space permits up to
+2000 training steps, whereas conventional Optuna permits
+up to 1000. LLM inference costs are also not included
+in the trial-count comparison.
 
 ## 13. Limitations and research interpretation
 
@@ -380,7 +565,7 @@ Both approaches select the minimum validation RMSE across their respective 16 at
 - **Forecast assessment:** rolling peak metrics do not measure the ability to announce a future epidemic peak from a fixed origin. Negative point forecasts remain an issue. Uncertainty intervals, calibration and probabilistic scores have not been evaluated.
 - **Comparators:** a human-defined search space is one baseline, not all conventional tuning strategies. A broad non-LLM search space with the same parameter support and a matched-compute comparison would help isolate the value of LLM-generated ranges.
 
-The primary evidence is that the LLM proposed a configuration outside the human-defined ranges, that exploring those configurations exposed a reproducible attention tensor defect, and that the best corrected LLM-space configuration outperformed the best corrected human-space configuration in this particular experiment. Reflective refinement has produced revised hypotheses; its empirical benefit remains untested until the extended job completes.
+The primary evidence is that the LLM proposed a configuration outside the human-defined ranges, that exploring those configurations exposed a reproducible attention tensor defect, and that the best corrected LLM-space configuration outperformed the best corrected human-space configuration in this particular experiment. Reflective refinement improved validation scores but did not improve retrospective evaluation performance relative to the initial autonomous configuration.
 
 ## 14. Future work
 
@@ -421,9 +606,9 @@ Original comparison: `forecast_results/autonomous_comparison/20261202_223114/`.
 
 Corrected comparison: `forecast_results/autonomous_comparison_corrected/20261203_123650/`.
 
-Extended comparison: `forecast_results/autonomous_refined_comparison/<timestamp>/` (pending).
+Extended comparison: `forecast_results/autonomous_refined_comparison/20261206_190520/`.
 
-Each completed comparison directory contains its settings, trial records, selected configurations, aggregate metrics, horizon-specific metrics, and forecast trajectories. These directories are currently available on UVA and Windows for the completed runs; they may require an explicit transfer or commit to be available to other repository users.
+Each completed comparison directory contains its settings, trial records, selected configurations, aggregate metrics, horizon-specific metrics, and forecast trajectories. These directories are currently available on UVA and Windows for all three completed runs; they may require an explicit transfer or commit to be available to other repository users.
 
 ### Commands
 
